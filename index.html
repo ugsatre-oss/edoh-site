@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ORACLE-90 — Agent d'analyse</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="sigil" aria-hidden="true">90</div>
+      <div>
+        <h1>ORACLE<span>-90</span></h1>
+        <p class="tagline">Analyse « surnaturelle » · 5/90 · Échecs · Mathématiques · REA</p>
+      </div>
+    </div>
+    <div class="statusbar" id="statusbar">
+      <span class="pill" id="pill-draws">Tirages : –</span>
+      <span class="pill" id="pill-chess">Échecs : –</span>
+      <span class="pill" id="pill-voice">Voix : –</span>
+      <span class="pill" id="pill-rea">REA : –</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="chat" aria-label="Conversation">
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="composer" autocomplete="off">
+        <button type="button" class="mic" id="mic" title="Parler (reconnaissance vocale du navigateur)" aria-label="Dicter">🎙</button>
+        <textarea id="input" rows="1" placeholder="Écrivez ou dictez… ex. « tirage 3 17 42 58 89 », « prédis les 5 boules », « joue aux échecs »"></textarea>
+        <button type="submit" class="send" title="Envoyer" aria-label="Envoyer">➤</button>
+      </form>
+      <p class="hint">Entrée : envoyer · Maj+Entrée : nouvelle ligne · Le micro utilise la reconnaissance vocale du navigateur (Chrome/Edge).</p>
+    </section>
+
+    <aside class="sidebar">
+      <!-- Échiquier interactif -->
+      <section class="panel-card" id="chess-panel" hidden>
+        <div class="panel-head">
+          <h2>Échiquier</h2>
+          <span class="opening-badge" id="opening-badge"></span>
+        </div>
+        <div class="board-wrap">
+          <div class="eval-bar" title="Évaluation (avantage Blancs en haut)">
+            <div class="eval-fill" id="eval-fill"></div>
+            <span class="eval-label" id="eval-label">0.0</span>
+          </div>
+          <div class="chessboard" id="chessboard" role="grid" aria-label="Échiquier interactif"></div>
+        </div>
+        <div class="board-actions">
+          <button type="button" id="btn-undo" title="Annuler le dernier coup">↶ Annuler</button>
+          <button type="button" id="btn-best" title="Demander le meilleur coup">★ Meilleur</button>
+          <button type="button" id="btn-pgn" title="Afficher la notation PGN">PGN</button>
+          <button type="button" id="btn-resign" title="Abandonner la partie">Abandon</button>
+        </div>
+      </section>
+
+      <!-- REA : analyse profonde et autonome -->
+      <section class="panel-card" id="rea-panel">
+        <div class="panel-head">
+          <h2>REA — analyse profonde</h2>
+          <span class="opening-badge" id="rea-badge">…</span>
+        </div>
+        <input type="text" id="rea-input" class="rea-input" spellcheck="false"
+               placeholder="C:\Windows\notepad.exe ou « trouve les imports de C:\... »">
+        <div class="rea-actions">
+          <button type="button" id="btn-rea-run" class="primary" title="Lancer l'analyse REA">Analyser</button>
+          <button type="button" id="btn-rea-status" title="État de la connexion REA">Statut</button>
+          <button type="button" id="btn-rea-tools" title="Catalogue des outils REA">Outils</button>
+        </div>
+        <p class="rea-note" id="rea-note">REA : détection automatique au premier appel.</p>
+      </section>
+
+      <h2>Actions rapides</h2>
+      <div class="chips" id="chips">
+        <button data-msg="aide">Aide</button>
+        <button data-msg="prédis les 5 boules">Prédire 5/5</button>
+        <button data-msg="statistiques">Statistiques</button>
+        <button data-msg="est-ce que le loto est aléatoire ?">Test d'aléa</button>
+        <button data-msg="backtest">Backtest</button>
+        <button data-msg="compare les profils">Comparer profils</button>
+        <button data-msg="liste des tirages">Mes tirages</button>
+        <button data-msg="joue aux échecs">Échecs (Blancs)</button>
+        <button data-msg="joue les noirs">Échecs (Noirs)</button>
+        <button data-msg="meilleur coup">Meilleur coup</button>
+        <button data-msg="calcule 12*(3+7)^2">Calcul</button>
+        <button data-msg="active la voix">Activer la voix</button>
+        <button data-msg="coupe la voix">Couper la voix</button>
+      </div>
+
+      <h2>Profils de classement</h2>
+      <div class="chips" id="profiles">
+        <button data-msg="prédis en mode equilibre">Équilibré</button>
+        <button data-msg="prédis en mode markov">Markov</button>
+        <button data-msg="prédis en mode frequence">Fréquence</button>
+        <button data-msg="prédis en mode retard">Retard</button>
+        <button data-msg="prédis en mode symbolique">Symbolique</button>
+      </div>
+
+      <h2>Historique CSV</h2>
+      <div class="io-actions">
+        <button type="button" id="btn-open-import">Importer CSV / texte</button>
+        <a class="btn-link" href="/api/export" download="tirages_5_90.csv">Exporter CSV</a>
+      </div>
+
+      <h2>Rappel honnête</h2>
+      <p class="disclaimer">
+        Chaque grille 5/90 a exactement <strong>1 chance sur 43&nbsp;949&nbsp;268</strong>.
+        ORACLE-90 classe et argumente, il ne prédit pas l'avenir et ne garantit aucun gain.
+        Jouez uniquement ce que vous pouvez perdre. Aide : Joueurs Info Service, 09&nbsp;74&nbsp;75&nbsp;13&nbsp;13.
+      </p>
+
+      <h2>Exemples</h2>
+      <ul class="examples">
+        <li><code>tirage 3 17 42 58 89</code></li>
+        <li><code>prédis en mode markov</code></li>
+        <li><code>e4</code>, <code>Cf3</code>, <code>Cxf3</code>, <code>O-O</code></li>
+        <li><code>dérive x^3 + 2x en x=2</code></li>
+        <li><code>intégrale de x^2 entre 0 et 3</code></li>
+        <li><code>binomiale 10 3 0.5</code></li>
+        <li><code>analyse profonde C:\Windows\notepad.exe</code></li>
+        <li><code>objectif : trouve les imports de C:\Windows\notepad.exe</code></li>
+        <li><code>outils rea imports</code> · <code>rea statut</code></li>
+      </ul>
+    </aside>
+  </main>
+
+  <!-- Modale d'import CSV -->
+  <div class="modal" id="import-modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="import-title">
+      <div class="panel-head">
+        <h2 id="import-title">Importer des tirages 5/90</h2>
+        <button type="button" class="icon-btn" id="btn-close-import" aria-label="Fermer">✕</button>
+      </div>
+      <p class="disclaimer">Collez vos tirages (un par ligne : <code>3,17,42,58,89</code>, <code>2026-01-12;3;17;42;58;89</code> ou espaces) ou chargez un fichier CSV/TXT.</p>
+      <input type="file" id="import-file" accept=".csv,.txt,.tsv">
+      <textarea id="import-text" rows="7" placeholder="2026-01-10;3;17;42;58;89&#10;2026-01-12;5;22;47;61;88"></textarea>
+      <label class="checkbox-row">
+        <input type="checkbox" id="import-dedupe" checked>
+        Ignorer les doublons déjà enregistrés
+      </label>
+      <div class="io-actions">
+        <button type="button" id="btn-submit-import" class="primary">Importer</button>
+        <button type="button" id="btn-cancel-import">Annuler</button>
+      </div>
+      <p class="disclaimer" id="import-status"></p>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
