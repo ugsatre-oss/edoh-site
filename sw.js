@@ -2,7 +2,7 @@
    Les URL sont résolues relativement au dossier du service worker : l'application
    fonctionne à la racine (http://127.0.0.1:8790/, https://edoh.tech/) comme dans
    un sous-dossier (https://ugsatre.github.io/edoh-site/). */
-const CACHE_VERSION = "oracle90-v1.2.0-2";
+const CACHE_VERSION = "oracle90-v1.2.0-3";
 const SCOPE_URL = new URL("./", self.location.href).href;
 
 function scopeUrl(rel) {

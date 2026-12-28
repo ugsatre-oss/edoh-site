@@ -734,12 +734,14 @@
   const SHARE_TITLE = "ORACLE-90 — Agent d'analyse autonome";
   const SHARE_TEXT = "ORACLE-90 : agent d'analyse français autonome — 5/90 (jeu responsable), échecs, maths et enquête REA. Interface PWA installable.";
 
+  // Adresse publique de la vitrine (mettre à jour vers https://edoh.tech/ une fois le domaine enregistré).
+  const PUBLIC_SHARE_URL = "https://ugsatre-oss.github.io/edoh-site/";
+
   function shareLink() {
     const h = location.hostname;
     if (!h || h === "localhost" || h === "127.0.0.1" || h === "::1" || location.protocol === "file:") {
-      return "https://edoh.tech/";
+      return PUBLIC_SHARE_URL;
     }
-    if (location.protocol === "file:") return "https://edoh.tech/";
     return location.origin + location.pathname.replace(/[^/]*$/, "");
   }
 

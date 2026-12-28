@@ -1,4 +1,4 @@
-User-agent: *
+﻿User-agent: *
 Allow: /
 Disallow: /api/
-Sitemap: https://edoh.tech/sitemap.xml
+Sitemap: https://ugsatre-oss.github.io/edoh-site/sitemap.xml
