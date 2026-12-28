@@ -2,9 +2,39 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ORACLE-90 — Agent d'analyse</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ORACLE-90 — Agent d'analyse autonome (5/90, échecs, maths, REA)</title>
+  <meta name="description" content="ORACLE-90 : agent d'analyse français autonome — tirages 5/90 avec jeu responsable, échecs interactifs, mathématiques et enquêtes REA profondes. Interface PWA installable, voix, écrit et oral.">
+  <meta name="author" content="ORACLE-90">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#0e1226">
+  <meta name="color-scheme" content="dark">
+  <meta name="application-name" content="ORACLE-90">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ORACLE-90">
+  <link rel="canonical" href="https://edoh.tech/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- Open Graph / réseaux sociaux -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ORACLE-90">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:url" content="https://edoh.tech/">
+  <meta property="og:title" content="ORACLE-90 — Agent d'analyse autonome">
+  <meta property="og:description" content="Agent français autonome : 5/90 responsable, échecs interactifs, mathématiques et REA profond. Installable, hors-ligne, écrit et oral.">
+  <meta property="og:image" content="https://edoh.tech/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Emblème ORACLE-90 — 5/90, échecs, maths, REA">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ORACLE-90 — Agent d'analyse autonome">
+  <meta name="twitter:description" content="Agent français autonome : 5/90 responsable, échecs interactifs, mathématiques et REA profond. Installable, hors-ligne, écrit et oral.">
+  <meta name="twitter:image" content="https://edoh.tech/og-image.png">
+  <meta name="twitter:image:alt" content="Emblème ORACLE-90 — 5/90, échecs, maths, REA">
+  <link rel="stylesheet" href="static/style.css">
 </head>
 <body>
   <div class="stars" aria-hidden="true"></div>
@@ -21,6 +51,8 @@
       <span class="pill" id="pill-chess">Échecs : –</span>
       <span class="pill" id="pill-voice">Voix : –</span>
       <span class="pill" id="pill-rea">REA : –</span>
+      <span class="pill pill-status online" id="pill-network" title="État de la liaison avec le serveur local">En ligne</span>
+      <button type="button" class="pill pill-btn" id="btn-install" hidden title="Installer ORACLE-90 comme application sur cet appareil">Installer l'app</button>
     </div>
   </header>
 
@@ -73,13 +105,26 @@
         <p class="rea-note" id="rea-note">REA : détection automatique au premier appel.</p>
       </section>
 
+      <!-- Autonomie, diagnostic et installation -->
+      <section class="panel-card" id="autonomy-panel">
+        <div class="panel-head">
+          <h2>Autonomie &amp; diagnostic</h2>
+          <span class="opening-badge" id="auto-badge">prêt</span>
+        </div>
+        <div class="rea-actions">
+          <button type="button" id="btn-diag" class="primary" title="Lancer l'autodiagnostic complet">Diagnostic</button>
+          <button type="button" id="btn-health" title="Vérifier la santé de l'API locale">Santé API</button>
+        </div>
+        <p class="rea-note" id="diag-note">PWA installable · service worker hors-ligne · API locale /api/health et /api/diagnostics.</p>
+      </section>
+
       <h2>Actions rapides</h2>
       <div class="chips" id="chips">
         <button data-msg="aide">Aide</button>
         <button data-msg="prédis les 5 boules">Prédire 5/5</button>
         <button data-msg="statistiques">Statistiques</button>
         <button data-msg="est-ce que le loto est aléatoire ?">Test d'aléa</button>
-        <button data-msg="backtest">Backtest</button>
+        <button data-msg="backtest">Test en aveugle</button>
         <button data-msg="compare les profils">Comparer profils</button>
         <button data-msg="liste des tirages">Mes tirages</button>
         <button data-msg="joue aux échecs">Échecs (Blancs)</button>
@@ -104,6 +149,19 @@
         <button type="button" id="btn-open-import">Importer CSV / texte</button>
         <a class="btn-link" href="/api/export" download="tirages_5_90.csv">Exporter CSV</a>
       </div>
+
+      <h2>Partager sur les réseaux</h2>
+      <div class="share-grid" id="share-grid">
+        <a class="share-btn share-native" id="share-native" href="https://edoh.tech/" rel="noopener">Partager…</a>
+        <a class="share-btn" id="share-whatsapp" data-share="whatsapp" href="https://edoh.tech/" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a class="share-btn" id="share-telegram" data-share="telegram" href="https://edoh.tech/" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a class="share-btn" id="share-x" data-share="x" href="https://edoh.tech/" target="_blank" rel="noopener noreferrer">X</a>
+        <a class="share-btn" id="share-facebook" data-share="facebook" href="https://edoh.tech/" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a class="share-btn" id="share-linkedin" data-share="linkedin" href="https://edoh.tech/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="share-btn" id="share-email" data-share="email" href="mailto:?subject=ORACLE-90">E-mail</a>
+        <button type="button" class="share-btn" id="share-copy">Copier le lien</button>
+      </div>
+      <p class="disclaimer" id="share-note">Partagez l'agent via les principales applications : chaque lien s'ouvre dans le réseau choisi.</p>
 
       <h2>Rappel honnête</h2>
       <p class="disclaimer">
@@ -149,6 +207,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="static/app.js"></script>
 </body>
 </html>

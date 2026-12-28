@@ -1,0 +1,81 @@
+{
+  "id": "./",
+  "name": "ORACLE-90 — Agent d'analyse autonome",
+  "short_name": "ORACLE-90",
+  "description": "Agent d'analyse français : tirages 5/90 avec jeu responsable, échecs interactifs, mathématiques et enquêtes REA autonomes. Fonctionne en local et s'installe comme application.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#070912",
+  "theme_color": "#0e1226",
+  "categories": ["productivity", "education", "utilities"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Prédire 5/5",
+      "short_name": "Prédire",
+      "description": "Proposer des grilles 5/90 classées",
+      "url": "./?action=predire",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Partie d'échecs",
+      "short_name": "Échecs",
+      "description": "Démarrer une partie d'échecs interactive",
+      "url": "./?action=echecs",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Analyse REA",
+      "short_name": "REA",
+      "description": "Ouvrir le panneau d'analyse REA autonome",
+      "url": "./?action=rea",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}

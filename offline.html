@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1226">
+  <title>ORACLE-90 — hors ligne</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <main class="offline-page">
+    <div class="sigil" aria-hidden="true">90</div>
+    <h1>ORACLE<span>-90</span></h1>
+    <p class="offline-title">Interface chargée — serveur local injoignable</p>
+    <p class="disclaimer">
+      La coque de l'application est disponible hors ligne grâce au service worker.
+      Pour discuter avec l'agent (5/90, échecs, maths, REA), le serveur Python local
+      doit être démarré&nbsp;:
+    </p>
+    <pre class="offline-code">python main.py --web --no-browser</pre>
+    <p class="disclaimer">
+      Puis rouvrez <code>http://127.0.0.1:8790/</code> (ou l'adresse réseau affichée par le serveur).
+    </p>
+    <a class="btn-link" href="./">Réessayer</a>
+  </main>
+</body>
+</html>

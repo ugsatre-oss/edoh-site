@@ -27,6 +27,17 @@
   const btnReaStatus = document.getElementById("btn-rea-status");
   const btnReaTools = document.getElementById("btn-rea-tools");
 
+  const pillNetwork = document.getElementById("pill-network");
+  const btnInstall = document.getElementById("btn-install");
+  const btnDiag = document.getElementById("btn-diag");
+  const btnHealth = document.getElementById("btn-health");
+  const diagNote = document.getElementById("diag-note");
+  const autoBadge = document.getElementById("auto-badge");
+  const shareNative = document.getElementById("share-native");
+  const shareCopy = document.getElementById("share-copy");
+  const shareGrid = document.getElementById("share-grid");
+  const shareNote = document.getElementById("share-note");
+
   const FILES = "abcdefgh";
   const PIECE_GLYPHS = {
     K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
@@ -45,6 +56,29 @@
   // ------------------------------------------------------------------
   function scrollDown() {
     messages.scrollTop = messages.scrollHeight;
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) { /* repli ci-dessous */ }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e) {
+      return false;
+    }
   }
 
   function stripForSpeech(text) {
@@ -159,11 +193,10 @@
         copyBtn.type = "button";
         copyBtn.className = "icon-mini";
         copyBtn.textContent = "Copier";
-        copyBtn.addEventListener("click", () => {
-          navigator.clipboard?.writeText(text).then(() => {
-            copyBtn.textContent = "Copié";
-            setTimeout(() => { copyBtn.textContent = "Copier"; }, 1200);
-          }).catch(() => {});
+        copyBtn.addEventListener("click", async () => {
+          const ok = await copyText(text);
+          copyBtn.textContent = ok ? "Copié" : "Échec";
+          setTimeout(() => { copyBtn.textContent = "Copier"; }, 1200);
         });
         const sayBtn = document.createElement("button");
         sayBtn.type = "button";
@@ -410,7 +443,8 @@
       }
     } catch (e) {
       thinking.remove();
-      addMessage("bot error", "Le serveur local ne répond pas. Vérifiez qu'ORACLE-90 tourne toujours.");
+      addMessage("bot error", "Serveur local injoignable (ou hors ligne). Vérifiez que « python main.py --web » tourne toujours ; l'interface PWA reste consultable hors ligne.");
+      setNetworkPill(false);
     } finally {
       busy = false;
       input.focus();
@@ -495,7 +529,8 @@
       }
     } catch (e) {
       thinking.remove();
-      addMessage("bot error", "Le serveur local ne répond pas. Vérifiez qu'ORACLE-90 tourne toujours.");
+      addMessage("bot error", "Serveur local injoignable (ou hors ligne). Vérifiez que « python main.py --web » tourne toujours ; l'interface PWA reste consultable hors ligne.");
+      setNetworkPill(false);
     } finally {
       busy = false;
       if (reaInput) reaInput.focus();
@@ -591,17 +626,230 @@
   }
 
   // ------------------------------------------------------------------
+  // Autonomie : santé API, diagnostic, PWA, hors-ligne
+  // ------------------------------------------------------------------
+  function formatUptime(seconds) {
+    if (typeof seconds !== "number" || Number.isNaN(seconds)) return "–";
+    const s = Math.max(0, Math.floor(seconds));
+    if (s < 60) return s + " s";
+    if (s < 3600) return Math.floor(s / 60) + " min " + (s % 60) + " s";
+    return Math.floor(s / 3600) + " h " + Math.floor((s % 3600) / 60) + " min";
+  }
+
+  function setNetworkPill(ok) {
+    if (!pillNetwork) return;
+    pillNetwork.textContent = ok ? "Serveur : OK" : "Serveur : hors ligne";
+    pillNetwork.classList.toggle("online", !!ok);
+    pillNetwork.classList.toggle("offline", !ok);
+  }
+
+  async function checkHealth(notify = false) {
+    try {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
+      const r = await fetch("/api/health", {
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined,
+      });
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      setNetworkPill(true);
+      if (autoBadge) autoBadge.textContent = "API v" + (j.version || "ok");
+      if (diagNote) {
+        diagNote.textContent = "API locale opérationnelle · v" + j.version + " · en ligne depuis " +
+          formatUptime(j.uptime_s) + " · PWA et partage prêts.";
+      }
+      if (notify) {
+        addMessage("bot", "Santé API : opérationnelle (ORACLE-90 v" + j.version +
+          ", en ligne depuis " + formatUptime(j.uptime_s) + ").", "santé API");
+      }
+      return true;
+    } catch (e) {
+      setNetworkPill(false);
+      if (autoBadge) autoBadge.textContent = "hors ligne";
+      if (diagNote) {
+        diagNote.textContent = "Serveur local injoignable. L'interface PWA reste disponible hors ligne ; en local, relancez « python main.py --web --no-browser ». Sur une vitrine statique (GitHub Pages), l'agent complet nécessite le backend Python (Docker/Render).";
+      }
+      if (notify) {
+        addMessage("bot error", "Santé API : le serveur local ne répond pas. En local, relancez « python main.py --web --no-browser » ; sur un hébergement statique, déployez le backend Python (Dockerfile / render.yaml fournis).", "santé API");
+      }
+      return false;
+    }
+  }
+
+  if (btnDiag) btnDiag.addEventListener("click", () => send("autodiagnostic"));
+  if (btnHealth) btnHealth.addEventListener("click", () => checkHealth(true));
+  window.addEventListener("online", () => { checkHealth(false); refreshState(); });
+  window.addEventListener("offline", () => setNetworkPill(false));
+
+  // Installation PWA (Chromium / Edge / Chrome / Android ; repli explicatif ailleurs)
+  let deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", (ev) => {
+    ev.preventDefault();
+    deferredInstallPrompt = ev;
+    if (btnInstall) btnInstall.hidden = false;
+  });
+  if (btnInstall) {
+    if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+      btnInstall.hidden = true;
+    }
+    btnInstall.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) {
+        addMessage("bot",
+          "Pour installer ORACLE-90 : menu du navigateur → « Installer l'application » (Chrome/Edge) " +
+          "ou « Ajouter à l'écran d'accueil » (Safari iOS / Firefox Android).",
+          "installation PWA");
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) { /* ignoré */ }
+      deferredInstallPrompt = null;
+      btnInstall.hidden = true;
+    });
+  }
+  window.addEventListener("appinstalled", () => {
+    if (btnInstall) btnInstall.hidden = true;
+    addMessage("bot",
+      "ORACLE-90 est installé comme application : il s'ouvre dans sa propre fenêtre et la coque reste disponible hors ligne.",
+      "installation PWA");
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      const swUrl = new URL("sw.js", document.baseURI).href;
+      navigator.serviceWorker.register(swUrl, { updateViaCache: "none" }).then(() => {
+        if (autoBadge && autoBadge.textContent !== "hors ligne") autoBadge.textContent = "PWA prête";
+      }).catch(() => {
+        if (autoBadge) autoBadge.textContent = "PWA indisponible";
+      });
+    });
+  } else if (autoBadge) {
+    autoBadge.textContent = "PWA non supportée";
+  }
+
+  // ------------------------------------------------------------------
+  // Partage réseaux sociaux (sans dépendance ni script tiers)
+  // ------------------------------------------------------------------
+  const SHARE_TITLE = "ORACLE-90 — Agent d'analyse autonome";
+  const SHARE_TEXT = "ORACLE-90 : agent d'analyse français autonome — 5/90 (jeu responsable), échecs, maths et enquête REA. Interface PWA installable.";
+
+  function shareLink() {
+    const h = location.hostname;
+    if (!h || h === "localhost" || h === "127.0.0.1" || h === "::1" || location.protocol === "file:") {
+      return "https://edoh.tech/";
+    }
+    if (location.protocol === "file:") return "https://edoh.tech/";
+    return location.origin + location.pathname.replace(/[^/]*$/, "");
+  }
+
+  function updateShareLinks() {
+    const url = shareLink();
+    const enc = encodeURIComponent;
+    const setHref = (id, href) => {
+      const el = document.getElementById(id);
+      if (el) el.href = href;
+    };
+    setHref("share-whatsapp", "https://wa.me/?text=" + enc(SHARE_TEXT + " " + url));
+    setHref("share-telegram", "https://t.me/share/url?url=" + enc(url) + "&text=" + enc(SHARE_TEXT));
+    setHref("share-x", "https://x.com/intent/post?text=" + enc(SHARE_TEXT) + "&url=" + enc(url));
+    setHref("share-facebook", "https://www.facebook.com/sharer/sharer.php?u=" + enc(url));
+    setHref("share-linkedin", "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(url));
+    setHref("share-email", "mailto:?subject=" + enc(SHARE_TITLE) + "&body=" + enc(SHARE_TEXT + "\n" + url));
+    if (shareNative) shareNative.href = url;
+    document.querySelectorAll("[data-share]").forEach((el) => {
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener noreferrer");
+    });
+  }
+
+  if (shareNative) {
+    shareNative.addEventListener("click", async (ev) => {
+      ev.preventDefault();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: shareLink() });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      const ok = await copyText(shareLink());
+      if (shareNote) {
+        shareNote.textContent = ok ? "Lien copié : " + shareLink()
+          : "Copie impossible — copiez ce lien : " + shareLink();
+      }
+    });
+  }
+  if (shareCopy) {
+    shareCopy.addEventListener("click", async () => {
+      const ok = await copyText(shareLink());
+      if (shareNote) {
+        shareNote.textContent = ok ? "Lien copié : " + shareLink()
+          : "Copie impossible — copiez ce lien : " + shareLink();
+      }
+    });
+  }
+  if (shareGrid) {
+    shareGrid.addEventListener("click", (ev) => {
+      const link = ev.target.closest("a[data-share]");
+      if (!link) return;
+      if (shareNote) shareNote.textContent = "Ouverture du partage…";
+    });
+  }
+  updateShareLinks();
+
+  // Raccourcis PWA (?action=predire|echecs|rea) et cible de partage (?text=&url=)
+  function handleLaunchParams() {
+    let params;
+    try { params = new URLSearchParams(location.search || ""); } catch (e) { return; }
+    const action = (params.get("action") || "").toLowerCase();
+    const sharedText = (params.get("text") || "").trim();
+    const sharedUrl = (params.get("url") || "").trim();
+    if (action === "predire") {
+      send("prédis les 5 boules");
+    } else if (action === "echecs") {
+      send("joue aux échecs");
+    } else if (action === "rea") {
+      const panel = document.getElementById("rea-panel");
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (reaInput) {
+        reaInput.focus();
+        if (!reaInput.value) reaInput.placeholder = "Objectif REA ou chemin d'un fichier…";
+      }
+    } else if (sharedText || sharedUrl) {
+      const content = [sharedText, sharedUrl].filter(Boolean).join(" ").slice(0, 1900);
+      input.value = content;
+      autoGrow();
+      input.focus();
+      addMessage("bot",
+        "Contenu partagé reçu dans ORACLE-90. Vous pouvez le modifier puis l'envoyer " +
+        "(par exemple « analyse profonde <chemin> » ou une question).",
+        "partage");
+    }
+  }
+
+  // ------------------------------------------------------------------
   // Démarrage
   // ------------------------------------------------------------------
   refreshState();
+  checkHealth(false);
   if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+  window.setInterval(() => {
+    if (!document.hidden) checkHealth(false);
+  }, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { checkHealth(false); refreshState(); }
+  });
 
   addMessage("bot",
     "Bienvenue. Je suis ORACLE-90 v1.2.\n" +
     "Enregistrez au moins deux tirages 5/90 (ou importez un fichier CSV), puis demandez « prédis les 5 boules ».\n" +
     "L'échiquier interactif apparaît automatiquement lorsque vous lancez une partie.\n" +
     "Je résous aussi des mathématiques (équations, dérivées, intégrales, lois) et j'enquête avec REA : « analyse profonde C:\\Windows\\notepad.exe », « objectif : trouve les imports de … », « outils rea imports ».\n" +
+    "Interface installable (bouton « Installer l'app »), coque hors ligne et partage sur les réseaux ; dites « autodiagnostic » pour vérifier l'agent.\n" +
     "Rappel : aucune méthode ne bat le hasard d'un tirage équilibré — je classe, je chiffre, je ne promets rien.",
     "initialisation");
   input.focus();
+  handleLaunchParams();
 })();
